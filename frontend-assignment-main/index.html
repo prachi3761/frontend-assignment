@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="A production work tracker that shows what is late, blocked and waiting on others before anything else.">
+  <title>All work · Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="Workspace home">
+        <span class="brand-mark">w.</span>
+        <span>workspace</span>
+      </a>
+
+      <nav class="nav-group" aria-label="Views">
+        <p class="nav-heading">Views</p>
+        <button class="nav-item" type="button" data-view="all">All work <span class="nav-count" id="nav-all">–</span></button>
+        <button class="nav-item" type="button" data-view="attention">Needs attention <span class="nav-count nav-count-alert" id="nav-attention">–</span></button>
+        <button class="nav-item" type="button" data-view="blocked">Blocked <span class="nav-count" id="nav-blocked">–</span></button>
+        <button class="nav-item" type="button" data-view="client">With client <span class="nav-count" id="nav-client">–</span></button>
+      </nav>
+
+      <nav class="nav-group" aria-label="Clients">
+        <p class="nav-heading">Clients <span class="nav-heading-note">open jobs</span></p>
+        <div id="client-links"><span class="nav-loading">Loading clients…</span></div>
+      </nav>
+
+      <div class="profile">
+        <span class="avatar avatar-lg">AK</span>
+        <span class="profile-copy"><strong>Alex Kim</strong><small>Studio manager</small></span>
+      </div>
+    </aside>
+
+    <main class="main" id="top">
+      <div class="demo-bar" role="group" aria-label="Demo data controls">
+        <span class="demo-tag">Demo</span>
+        <span class="demo-copy">Preview this screen with different amounts of data</span>
+        <div class="segmented" id="data-state">
+          <button type="button" data-state="normal" aria-pressed="true">Normal <span id="demo-count-normal"></span></button>
+          <button type="button" data-state="empty" aria-pressed="false">Empty <span id="demo-count-empty"></span></button>
+          <button type="button" data-state="overloaded" aria-pressed="false">Overloaded <span id="demo-count-overloaded"></span></button>
+        </div>
+      </div>
+
+      <header class="topbar">
+        <button class="mobile-menu" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-sep">/</span><strong>All work</strong></div>
+        <div class="top-actions">
+          <span class="today-label" id="today-label"></span>
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Toggle theme"><span id="theme-icon" aria-hidden="true">☾</span></button>
+        </div>
+      </header>
+
+      <section class="page-intro">
+        <h1>All work</h1>
+        <p class="intro-copy" id="subtitle">Loading…</p>
+      </section>
+
+      <section class="summary-grid" aria-label="Work summary. Select a card to filter the list.">
+        <button class="summary-card tone-red" type="button" data-quick="overdue" aria-pressed="false">
+          <span class="summary-label">Overdue</span>
+          <span class="summary-number" id="count-overdue">–</span>
+          <span class="summary-foot">Past the due date</span>
+        </button>
+        <button class="summary-card tone-purple" type="button" data-quick="blocked" aria-pressed="false">
+          <span class="summary-label">Blocked</span>
+          <span class="summary-number" id="count-blocked">–</span>
+          <span class="summary-foot">Needs an unblock</span>
+        </button>
+        <button class="summary-card tone-amber" type="button" data-quick="today" aria-pressed="false">
+          <span class="summary-label">Due today</span>
+          <span class="summary-number" id="count-today">–</span>
+          <span class="summary-foot">Needs to move today</span>
+        </button>
+        <button class="summary-card tone-blue" type="button" data-quick="client" aria-pressed="false">
+          <span class="summary-label">With client</span>
+          <span class="summary-number" id="count-client">–</span>
+          <span class="summary-foot">Waiting for feedback</span>
+        </button>
+      </section>
+
+      <section class="queue-section" aria-labelledby="queue-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="queue-heading">Do these first</h2>
+            <p class="section-note" id="queue-note"></p>
+          </div>
+          <button class="text-button" id="queue-all" type="button" hidden>See all</button>
+        </div>
+        <div class="queue-grid" id="queue-list"></div>
+      </section>
+
+      <section class="work-section" id="work-list" aria-labelledby="work-heading">
+        <div class="section-head">
+          <h2 id="work-heading">All jobs <span class="count-badge" id="result-count">0</span></h2>
+        </div>
+
+        <div class="toolbar" id="toolbar">
+          <label class="search-box"><span class="sr-only">Search jobs</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="search" type="search" placeholder="Search jobs, clients, brands, people" autocomplete="off">
+            <kbd>⌘K</kbd>
+          </label>
+          <div class="filter-controls">
+            <label class="select-wrap"><span class="sr-only">Client</span><select id="client-filter"><option value="all">All clients</option></select></label>
+            <label class="select-wrap"><span class="sr-only">Status</span>
+              <select id="status-filter">
+                <option value="all">Any status</option>
+                <option value="todo">To do</option>
+                <option value="in_progress">In progress</option>
+                <option value="client_review">Client review</option>
+                <option value="blocked">Blocked</option>
+                <option value="done">Done</option>
+              </select></label>
+            <label class="select-wrap"><span class="sr-only">Priority</span>
+              <select id="priority-filter">
+                <option value="all">Any priority</option>
+                <option value="urgent">Urgent</option>
+                <option value="high">High</option>
+                <option value="normal">Normal</option>
+                <option value="low">Low</option>
+              </select></label>
+          </div>
+          <div class="view-controls">
+            <label class="select-wrap"><span class="sr-only">Group by</span>
+              <select id="group-by">
+                <option value="urgency">Group by urgency</option>
+                <option value="client">Group by client</option>
+                <option value="owner">Group by owner</option>
+                <option value="none">No grouping</option>
+              </select></label>
+            <label class="select-wrap"><span class="sr-only">Sort by</span>
+              <select id="sort-by">
+                <option value="urgent">Sort: most urgent</option>
+                <option value="due-asc">Sort: due soonest</option>
+                <option value="due-desc">Sort: due latest</option>
+              </select></label>
+          </div>
+        </div>
+
+        <div class="chip-row" id="chip-row" aria-live="polite"></div>
+
+        <div id="list"></div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <h3 id="empty-title"></h3>
+          <p id="empty-copy"></p>
+          <button class="secondary-button" id="empty-reset" type="button">Clear filters</button>
+        </div>
+
+        <div class="list-footer" id="list-footer"><span id="list-footer-copy"></span><span id="list-footer-view"></span></div>
+      </section>
+    </main>
+  </div>
+  <div class="mobile-scrim" id="mobile-scrim"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
