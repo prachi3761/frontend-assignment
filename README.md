@@ -2,6 +2,8 @@
 
 A responsive redesign of the studio's **All work** screen. It reads the supplied `data/work-items.json` and `data/people-and-clients.json` files at runtime; search, filters, grouping and sorting operate on that data.
 
+   deployed link : https://frontend-assignment-wine-nine.vercel.app/
+   
 ## The 3 questions this screen answers
 
 1. **What is late or stuck?** The summary cards and urgency groups surface overdue and blocked work first.
